@@ -135,6 +135,11 @@ def use_oauth[**P, R](
 ) -> Callable[Concatenate[USPSClient, P], R]:
     @functools.wraps(func)
     def wrapper(self: USPSClient, *args: P.args, **kwargs: P.kwargs) -> R:
+        """
+        Refresh the OAuth token if it's missing or about to expire.
+        If the response is not authorized, try refreshing the token once and retrying the request.
+        """
+
         if not self.oauth_token:
             self.refresh_oauth_token()
 
@@ -185,6 +190,9 @@ class USPSClient:
         model: type[ModelT],
         context: str,
     ) -> ModelT:
+        """
+        Parse the response into JSON then it's expected model. Raise descriptive errors for common parsing issues
+        """
         try:
             payload = response.json()
         except ValueError as err:
