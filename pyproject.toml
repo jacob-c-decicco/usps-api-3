@@ -1,0 +1,37 @@
+[project]
+name = "usps-api-3"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "dotenv>=0.9.9",
+    "pydantic>=2.13.1",
+    "requests>=2.33.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3",
+    "ruff>=0.15.10",
+]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 88
+
+[tool.ruff.lint]
+# Enable specific rule categories (e.g., Pyflakes, pycodestyle, isort)
+select = ["E", "F", "I", "UP", "B"]
+# Ignore specific rules if needed
+ignore = ["E501"]
+
+[tool.ruff.format]
+# Configure the formatter (similar to Black)
+quote-style = "double"
+indent-style = "space"
+
+[tool.pytest.ini_options]
+markers = [
+    "integration: tests that make real HTTP requests to USPS",
+]
