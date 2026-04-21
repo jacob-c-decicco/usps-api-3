@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import functools
+import re
 from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any, Concatenate, Literal, ParamSpec, TypeVar
@@ -123,6 +124,23 @@ class AddressValidationResponse(USPSModel):
     corrections: list[AddressCorrection]
     matches: list[AddressMatch]
     warnings: list[str] | None = None
+
+
+class ZipCodeResponse(USPSModel):
+    firm: str = Field("", min_length=0, max_length=50)
+    address: Address
+
+
+class CityStateResponse(USPSModel):
+    city: str = Field(min_length=1, max_length=28)
+    state: str = Field(min_length=2, max_length=2)
+    zip_code: str = Field(
+        min_length=5,
+        max_length=5,
+        pattern=r"^\d{5}$",
+        validation_alias="ZIPCode",
+        serialization_alias="ZIPCode",
+    )
 
 
 P = ParamSpec("P")
@@ -301,4 +319,73 @@ class USPSClient:
             response,
             AddressValidationResponse,
             "Address validation endpoint",
+        )
+
+    def get_city_state(self, zip_code: str) -> CityStateResponse:
+        ENDPOINT = "/addresses/v3/city-state"
+        zip_code = zip_code.strip()
+
+        if re.fullmatch(r"^\d{5}$", zip_code) is None:
+            raise ValueError("ZIP code must be a 5-digit string")
+
+        url = self.BASE_URL + ENDPOINT
+
+        query_params = {"ZIPCode": zip_code}
+
+        headers = {
+            "Authorization": f"Bearer {self.oauth_token.access_token}",
+        }
+
+        response = requests.get(
+            url,
+            params=query_params,
+            headers=headers,
+        )
+        response.raise_for_status()
+
+        return self._parse_json_response(
+            response,
+            CityStateResponse,
+            "City-State endpoint",
+        )
+
+    def get_zip_code(
+        self,
+        street_address: str,
+        city: str,
+        state: str,
+        firm: str | None = None,
+        secondary_address: str | None = None,
+        zip_code: str | None = None,
+        zip_plus_4: str | None = None,
+    ):
+        ENDPOINT = "/addresses/v3/zipcode"
+
+        url = self.BASE_URL + ENDPOINT
+
+        query_params = AddressValidationRequestParams(
+            firm=firm,
+            street_address=street_address,
+            secondary_address=secondary_address,
+            city=city,
+            state=state,
+            zip_code=zip_code,
+            zip_code_plus_4=zip_plus_4,
+        ).model_dump(by_alias=True, exclude_none=True)
+
+        headers = {
+            "Authorization": f"Bearer {self.oauth_token.access_token}",
+        }
+
+        response = requests.get(
+            url,
+            params=query_params,
+            headers=headers,
+        )
+        response.raise_for_status()
+
+        return self._parse_json_response(
+            response,
+            ZipCodeResponse,
+            "ZIP code endpoint",
         )

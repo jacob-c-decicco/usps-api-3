@@ -1,0 +1,34 @@
+name: Publish client to PyPi
+on:
+  push:
+    tags:
+      - v*
+
+jobs:
+    build: 
+        name: Build distribution
+        runs-on: ubuntu-latest
+
+        steps:
+        - uses: actions/checkout@v6
+          with:
+            persist-credentials: false
+
+        - name: "Set up Python"
+          uses: actions/setup-python@v6
+          with:
+            python-version-file: "pyproject.toml"
+            
+        - name: Install uv
+          uses: astral-sh/setup-uv@v7
+          with:
+            version: "0.11.7"
+
+        - name: Build
+          run: uv build
+
+        - name: Test
+          run: uv run pytest --run-integration
+        
+        - name: Publish
+          run: uv publish

@@ -1,23 +1,44 @@
+[build-system]
+requires = ["hatchling==1.29"]
+build-backend = "hatchling.build"
+
 [project]
 name = "usps-api-3"
 version = "0.1.0"
-description = "Add your description here"
-readme = "README.md"
-requires-python = ">=3.13"
-dependencies = [
-    "dotenv>=0.9.9",
-    "pydantic>=2.13.1",
-    "requests>=2.33.1",
+description = "Python client for USPS API v3"
+readme = { file = "README.md", content-type = "text/markdown" }
+requires-python = ">=3.12"
+authors = [
+    { name = "Jacob DeCicco", email = "williamjdecicco@isimchahealth.com" },
 ]
+keywords = ["usps", "shipping", "address-validation", "zipcode"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: OS Independent",
+]
+license = "MIT"
+license-files = ["LICEN[CS]E*"]
+
+dependencies = ["dotenv>=0.9.9", "pydantic>=2.13.1", "requests>=2.33.1"]
+
+
+[project.urls]
+Homepage = "https://github.com/you/usps_api_3"
+Repository = "https://github.com/you/usps_api_3"
+Issues = "https://github.com/you/usps_api_3/issues"
 
 [dependency-groups]
-dev = [
-    "pytest>=9.0.3",
-    "ruff>=0.15.10",
-]
+dev = ["pytest>=9.0.3", "ruff>=0.15.10"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/usps_api_3"]
 
 [tool.ruff]
-target-version = "py313"
+target-version = "py312"
 line-length = 88
 
 [tool.ruff.lint]
@@ -32,6 +53,4 @@ quote-style = "double"
 indent-style = "space"
 
 [tool.pytest.ini_options]
-markers = [
-    "integration: tests that make real HTTP requests to USPS",
-]
+markers = ["integration: tests that make real HTTP requests to USPS"]
