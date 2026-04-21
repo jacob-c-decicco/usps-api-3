@@ -4,31 +4,47 @@ on:
     tags:
       - v*
 
+permissions:
+  contents: read
+  id-token: write
+
 jobs:
-    build: 
-        name: Build distribution
-        runs-on: ubuntu-latest
+  build:
+    name: Build distribution
+    runs-on: ubuntu-latest
 
-        steps:
-        - uses: actions/checkout@v6
-          with:
-            persist-credentials: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
-        - name: "Set up Python"
-          uses: actions/setup-python@v6
-          with:
-            python-version-file: "pyproject.toml"
-            
-        - name: Install uv
-          uses: astral-sh/setup-uv@v7
-          with:
-            version: "0.11.7"
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version-file: "pyproject.toml"
 
-        - name: Build
-          run: uv build
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.11.7"
 
-        - name: Test
-          run: uv run pytest --run-integration
-        
-        - name: Publish
-          run: uv publish
+      - name: Build
+        run: uv build
+
+      - name: Create clean test environment
+        run: uv venv /tmp/wheel-test
+
+      - name: Install built wheel and test dependencies
+        run: uv pip install --python /tmp/wheel-test/bin/python dist/*.whl pytest
+
+      - name: Test built package
+        env:
+          USPS_CLIENT_ID: ${{ secrets.USPS_CLIENT_ID }}
+          USPS_CLIENT_SECRET: ${{ secrets.USPS_CLIENT_SECRET }}
+          USPS_TEST_BASE_URL: https://apis-tem.usps.com
+        run: |
+          cd /tmp
+          /tmp/wheel-test/bin/pytest "$GITHUB_WORKSPACE/tests/test_integration.py" --run-integration
+
+      - name: Publish
+        run: uv publish

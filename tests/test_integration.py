@@ -1,6 +1,6 @@
 import pytest
 
-from src.usps_api_3.client import USPSClient
+from usps_api_3 import USPSClient
 
 
 @pytest.mark.integration

@@ -1,7 +1,8 @@
 import json
 
-import src.usps_api_3.client as client
-from src.usps_api_3.client import USPSClient
+import requests
+
+from usps_api_3 import USPSClient
 
 
 class DummyResponse:
@@ -17,7 +18,7 @@ class DummyResponse:
 
     def raise_for_status(self):
         if self.status_code >= 400:
-            raise client.requests.HTTPError(response=self)
+            raise requests.HTTPError(response=self)
 
 
 def test_client_uses_provided_base_url_for_oauth_and_address_lookup(monkeypatch):
@@ -86,8 +87,8 @@ def test_client_uses_provided_base_url_for_oauth_and_address_lookup(monkeypatch)
         )
         return responses.pop(0)
 
-    monkeypatch.setattr(client.requests, "post", fake_post)
-    monkeypatch.setattr(client.requests, "get", fake_get)
+    monkeypatch.setattr(requests, "post", fake_post)
+    monkeypatch.setattr(requests, "get", fake_get)
 
     client = USPSClient(
         key="client-id",
